@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101316">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VITAL">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>VITAL – Ernährungstagebuch</title>
+<style>
+:root{color-scheme:dark;--bg:#101316;--panel:#1b2025;--panel2:#242b31;--text:#f4f6f7;--muted:#9ba6af;--green:#a8e6c1;--line:#303940;--red:#ff8f8f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:680px;margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font-size:25px;font-weight:800;letter-spacing:2px}.brand span{color:var(--green)}.date{color:var(--muted);font-size:13px}
+h1{font-size:28px;margin:6px 0 4px}h2{font-size:18px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 20px;font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted)}.big{font-size:32px;font-weight:750}.small{font-size:13px;color:var(--muted)}
+.track{height:9px;border-radius:20px;background:#303940;overflow:hidden;margin:12px 0 8px}.fill{height:100%;width:0;background:var(--green);border-radius:20px}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.macro{background:var(--panel2);padding:12px;border-radius:14px}.macro b{display:block;font-size:18px;margin-top:4px}
+button{border:0;border-radius:13px;padding:13px 15px;background:var(--green);color:#102018;font-weight:700;font-size:15px;cursor:pointer}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#402729;color:#ffd9d9}
+input{width:100%;background:#11171b;border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--text);font:inherit;margin:6px 0 12px}
+label{font-size:13px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+.food{padding:12px 0;border-bottom:1px solid var(--line)}.food:last-child{border:0}.food strong{display:block}.food small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#camera{width:100%;border-radius:14px;background:#07090a;display:none;margin:12px 0;max-height:300px;object-fit:cover}
+.notice{font-size:13px;color:var(--muted);line-height:1.5}.pill{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:5px 8px;color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+footer{color:var(--muted);font-size:12px;line-height:1.5;margin:20px 2px}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">VIT<span>AL</span></div><div class="pill">BETA 0.2 · lokal</div></div>
+ <h1>Dein Tag.</h1><p class="sub" id="today"></p>
+ <section class="card">
+  <div class="row"><div><div class="small">Kalorien heute</div><div class="big"><span id="kcal">0</span><span class="small"> / <span id="goal">2100</span> kcal</span></div></div><div class="pill" id="remaining">Noch 2100 kcal</div></div>
+  <div class="track"><div class="fill" id="kcalbar"></div></div>
+  <div class="macros">
+   <div class="macro"><span class="small">Eiweiß</span><b id="protein">0 g</b></div>
+   <div class="macro"><span class="small">Kohlenhydrate</span><b id="carbs">0 g</b></div>
+   <div class="macro"><span class="small">Fett</span><b id="fat">0 g</b></div>
+  </div>
+ </section>
+ <section class="card">
+  <h2>Lebensmittel hinzufügen</h2>
+  <div class="actions"><button id="scanBtn">Barcode scannen</button><button class="secondary" id="manualBtn">Manuell eintragen</button></div>
+  <video id="camera" playsinline></video>
+  <p class="notice" id="scanStatus">Der Scanner benötigt HTTPS und Kamerazugriff. Die automatische Erkennung ist nicht in jedem iPhone-Browser verfügbar; die EAN kann jederzeit manuell eingegeben werden.</p>
+  <label for="barcode">Barcode / EAN</label><input id="barcode" inputmode="numeric" placeholder="z. B. 4008400401621">
+  <button class="secondary" id="lookupBtn" style="width:100%">Produkt suchen</button>
+  <div id="productResult"></div>
+  <div id="manualForm" hidden>
+   <div class="grid"><div><label>Lebensmittel</label><input id="foodName" placeholder="z. B. Haferflocken"></div><div><label>Portion (g)</label><input id="grams" type="number" min="1" value="100"></div>
+   <div><label>Kalorien (pro Portion)</label><input id="foodKcal" type="number" min="0" placeholder="kcal"></div><div><label>Eiweiß (g)</label><input id="foodProtein" type="number" min="0" placeholder="g"></div>
+   <div><label>Kohlenhydrate (g)</label><input id="foodCarbs" type="number" min="0" placeholder="g"></div><div><label>Fett (g)</label><input id="foodFat" type="number" min="0" placeholder="g"></div></div>
+   <button id="saveFood" style="width:100%">Zum Tagebuch hinzufügen</button>
+  </div>
+ </section>
+ <section class="card"><div class="row"><h2>Ernährungstagebuch</h2><span class="pill" id="count">0 Einträge</span></div><div id="foodList" class="empty">Noch keine Lebensmittel erfasst.</div></section>
+ <section class="card">
+  <h2>Tagesziel</h2><label for="goalInput">Kalorienziel (kcal)</label><input id="goalInput" type="number" min="1000" max="5000" value="2100">
+  <button class="secondary" id="saveGoal" style="width:100%">Ziel speichern</button>
+ </section>
+ <section class="card"><h2>Deine Daten</h2><div class="actions"><button class="secondary" id="exportBtn">Daten exportieren</button><button class="secondary" id="importBtn">Importieren</button><input id="importFile" type="file" accept="application/json" hidden></div><p class="notice">Deine Einträge werden in diesem Browser auf deinem Gerät gespeichert. Exportiere gelegentlich eine Sicherung. Wird der Browser-Speicher gelöscht, können lokale Daten verloren gehen.</p></section>
+ <footer>VITAL ist ein persönlicher Prototyp und kein Medizinprodukt. Das voreingestellte Kalorienziel ist nur ein Platzhalter und keine medizinische Empfehlung. Lebensmittelwerte aus Produktdatenbanken können unvollständig oder fehlerhaft sein.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const todayKey=()=>new Date().toISOString().slice(0,10);
+let state=JSON.parse(localStorage.getItem('vital02')||'null')||{goal:2100,days:{}};
+function day(){return state.days[todayKey()]||(state.days[todayKey()]=[])}
+function persist(){localStorage.setItem('vital02',JSON.stringify(state));render()}
+function totals(){return day().reduce((a,x)=>({kcal:a.kcal+(+x.kcal||0),protein:a.protein+(+x.protein||0),carbs:a.carbs+(+x.carbs||0),fat:a.fat+(+x.fat||0)}),{kcal:0,protein:0,carbs:0,fat:0})}
+function render(){
+ const t=totals(),goal=+state.goal||2100;
+ $('today').textContent=new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+ $('kcal').textContent=Math.round(t.kcal);$('goal').textContent=goal;$('remaining').textContent=t.kcal<=goal?`Noch ${Math.round(goal-t.kcal)} kcal`:`${Math.round(t.kcal-goal)} kcal über Ziel`;
+ $('kcalbar').style.width=Math.min(100,t.kcal/goal*100)+'%';
+ $('protein').textContent=Math.round(t.protein)+' g';$('carbs').textContent=Math.round(t.carbs)+' g';$('fat').textContent=Math.round(t.fat)+' g';
+ $('goalInput').value=goal;$('count').textContent=day().length+' Einträge';
+ $('foodList').innerHTML=day().length?day().map((x,i)=>`<div class="food"><div class="row"><div><strong>${esc(x.name)}</strong><small>${x.grams?x.grams+' g · ':''}${Math.round(x.kcal)} kcal · E ${Math.round(x.protein||0)} g · KH ${Math.round(x.carbs||0)} g · F ${Math.round(x.fat||0)} g</small></div><button class="danger" data-del="${i}" style="padding:8px 11px">×</button></div></div>`).join(''):'Noch keine Lebensmittel erfasst.';
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{day().splice(+b.dataset.del,1);persist()});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('manualBtn').onclick=()=>{$('manualForm').hidden=!$('manualForm').hidden};
+$('saveFood').onclick=()=>{
+ const name=$('foodName').value.trim(),kcal=+$('foodKcal').value;
+ if(!name||!$('foodKcal').value){alert('Bitte mindestens Lebensmittel und Kalorien eintragen.');return}
+ day().push({name,grams:+$('grams').value||0,kcal,protein:+$('foodProtein').value||0,carbs:+$('foodCarbs').value||0,fat:+$('foodFat').value||0});
+ ['foodName','foodKcal','foodProtein','foodCarbs','foodFat'].forEach(id=>$(id).value='');$('manualForm').hidden=true;persist();
+};
+$('saveGoal').onclick=()=>{state.goal=Math.max(1000,Math.min(5000,+$('goalInput').value||2100));persist()};
+$('lookupBtn').onclick=lookup;
+async function lookup(){
+ const code=$('barcode').value.trim();if(!code){$('scanStatus').textContent='Bitte zuerst einen Barcode eingeben.';return}
+ $('scanStatus').textContent='Produkt wird gesucht …';$('productResult').innerHTML='';
+ try{
+  const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+encodeURIComponent(code)+'.json');
+  const j=await r.json();if(j.status!==1)throw Error('Produkt nicht gefunden');
+  const p=j.product,n=p.product_name_de||p.product_name||'Unbekanntes Produkt',nut=p.nutriments||{};
+  const per100=(key)=>+(nut[key+'_100g']||0);
+  $('productResult').innerHTML=`<div class="card"><strong>${esc(n)}</strong><p class="small">Nährwerte je 100 g: ${Math.round(per100('energy-kcal'))} kcal · Eiweiß ${per100('proteins')} g · KH ${per100('carbohydrates')} g · Fett ${per100('fat')} g</p><label>Verzehrte Menge (g)</label><input id="productGrams" type="number" min="1" value="100"><button id="addProduct" style="width:100%">Ins Tagebuch übernehmen</button></div>`;
+  $('addProduct').onclick=()=>{const f=(+$('productGrams').value||100)/100;day().push({name:n,grams:f*100,kcal:per100('energy-kcal')*f,protein:per100('proteins')*f,carbs:per100('carbohydrates')*f,fat:per100('fat')*f});persist();$('productResult').innerHTML='';$('barcode').value=''};
+  $('scanStatus').textContent='Produkt gefunden. Bitte prüfe die Nährwerte vor dem Übernehmen.';
+ }catch(e){$('scanStatus').textContent='Keine Produktdaten gefunden. Prüfe den Barcode oder trage das Lebensmittel manuell ein.'}
+}
+let stream=null;
+$('scanBtn').onclick=async()=>{
+ const v=$('camera');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;v.style.display='none';$('scanBtn').textContent='Barcode scannen';return}
+ if(!('BarcodeDetector'in window)){ $('scanStatus').textContent='Dieser Browser unterstützt den integrierten Barcode-Scanner nicht. Gib die EAN bitte manuell ein.';return}
+ try{
+  const detector=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+  v.srcObject=stream;v.style.display='block';await v.play();$('scanBtn').textContent='Scanner schließen';
+  const scan=async()=>{if(!stream)return;try{const codes=await detector.detect(v);if(codes.length){$('barcode').value=codes[0].rawValue;stream.getTracks().forEach(t=>t.stop());stream=null;v.style.display='none';$('scanBtn').textContent='Barcode scannen';lookup();return}}catch(e){}requestAnimationFrame(scan)};scan();
+ }catch(e){$('scanStatus').textContent='Kamerazugriff nicht möglich. Bitte Berechtigung prüfen oder Barcode manuell eingeben.'}
+};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vital-daten.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!data.days||!data.goal)throw Error();state=data;persist();alert('Daten importiert.')}catch(err){alert('Datei konnte nicht gelesen werden.')}};
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
+</script>
+</body></html>
