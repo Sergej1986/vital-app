@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<title>VITAL – Ernährungstagebuch</title>
+<title>VITAL – Dein Gesundheitsbegleiter</title>
 <style>
 :root{color-scheme:dark;--bg:#101316;--panel:#1b2025;--panel2:#242b31;--text:#f4f6f7;--muted:#9ba6af;--green:#a8e6c1;--line:#303940;--red:#ff8f8f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -30,12 +30,14 @@ label{font-size:13px;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:
 .notice{font-size:13px;color:var(--muted);line-height:1.5}.pill{font-size:11px;border:1px solid var(--line);border-radius:99px;padding:5px 8px;color:var(--muted)}
 .empty{color:var(--muted);font-size:14px;padding:10px 0}
 footer{color:var(--muted);font-size:12px;line-height:1.5;margin:20px 2px}
+
+:root{--green:#9be7bd;--bg:#0b1010;--panel:#151d1c;--panel2:#202b28;--line:#2a3934}body{background:radial-gradient(ellipse at 50% -20%,#1b3028 0%,var(--bg) 48%);padding-bottom:76px}main{max-width:720px;padding-top:calc(18px + env(safe-area-inset-top))}.top{margin-bottom:16px}.brand{font-size:27px;letter-spacing:2.5px}h1{font-size:31px;letter-spacing:-.7px;margin-top:12px}.card{background:linear-gradient(145deg,#18221f,#121917);border:1px solid #2a3934;box-shadow:0 10px 28px #00000020;border-radius:22px}.big{font-size:36px;letter-spacing:-1px}.macro{background:#202d28;border:1px solid #2a3934}.tabs{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px;margin:0 -4px 16px;background:#0b1010ed;backdrop-filter:blur(16px);border:1px solid #26332f;border-radius:18px}.tab{padding:10px 3px;background:transparent;color:#aab8b1;border:1px solid transparent;font-size:12px;min-width:0}.tab.active{background:#9be7bd;color:#102019;border-color:#9be7bd}.view[hidden]{display:none}.view{animation:appear .18s ease-out}@keyframes appear{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}@media(min-width:560px){.tab{font-size:14px;padding:12px}}
 </style>
 </head>
 <body>
 <main>
- <div class="top"><div class="brand">VIT<span>AL</span></div><div class="pill">BETA 0.2 · lokal</div></div>
- <h1>Dein Tag.</h1><p class="sub" id="today"></p>
+ <div class="top"><div class="brand">VIT<span>AL</span></div><div class="pill">BETA 0.4 · lokal</div></div>
+ <nav class="tabs" aria-label="Hauptnavigation"><button class="tab active" data-view="home">Heute</button><button class="tab" data-view="nutrition">Ernährung</button><button class="tab" data-view="progress">Fortschritt</button><button class="tab" data-view="training">Training</button><button class="tab" data-view="profile">Profil</button></nav><section id="view-home" class="view"><h1>Dein Tag.</h1><p class="sub" id="today"></p>
  <section class="card">
   <div class="row"><div><div class="small">Kalorien heute</div><div class="big"><span id="kcal">0</span><span class="small"> / <span id="goal">2100</span> kcal</span></div></div><div class="pill" id="remaining">Noch 2100 kcal</div></div>
   <div class="track"><div class="fill" id="kcalbar"></div></div>
@@ -45,6 +47,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.5;margin:20px 2px}
    <div class="macro"><span class="small">Fett</span><b id="fat">0 g</b></div>
   </div>
  </section>
+ </section><section id="view-nutrition" class="view" hidden><h1>Ernährung.</h1><p class="sub">Dein Ernährungstagebuch und deine Lebensmittel.</p>
  <section class="card">
   <h2>Lebensmittel hinzufügen</h2>
   <div class="actions"><button id="scanBtn">Barcode scannen</button><button class="secondary" id="manualBtn">Manuell eintragen</button></div>
@@ -66,6 +69,9 @@ footer{color:var(--muted);font-size:12px;line-height:1.5;margin:20px 2px}
   <button class="secondary" id="saveGoal" style="width:100%">Ziel speichern</button>
  </section>
  <section class="card"><h2>Deine Daten</h2><div class="actions"><button class="secondary" id="exportBtn">Daten exportieren</button><button class="secondary" id="importBtn">Importieren</button><input id="importFile" type="file" accept="application/json" hidden></div><p class="notice">Deine Einträge werden in diesem Browser auf deinem Gerät gespeichert. Exportiere gelegentlich eine Sicherung. Wird der Browser-Speicher gelöscht, können lokale Daten verloren gehen.</p></section>
+ </section><section id="view-progress" class="view" hidden><h1>Fortschritt.</h1><p class="sub">Deine Entwicklung Schritt für Schritt.</p><section class="card"><h2>Gewicht & Bauchumfang</h2><p class="notice">Diese Funktionen bauen wir als Nächstes aus. Deine Messwerte werden später lokal auf deinem iPhone gespeichert und als Verlauf dargestellt.</p></section></section>
+ <section id="view-training" class="view" hidden><h1>Training.</h1><p class="sub">Bewegung passend zu deinem Alltag.</p><section class="card"><h2>Flexibler Trainingsplan</h2><p class="notice">Die Trainingsplanung wird flexibel aufgebaut und berücksichtigt später deine Tagesform und deinen Schichtplan. Es gibt keine starren Pflichttermine.</p></section></section>
+ <section id="view-profile" class="view" hidden><h1>Profil.</h1><p class="sub">Deine Ziele und VITAL-Einstellungen.</p><section class="card"><h2>Datenschutz & Sicherung</h2><p class="notice">Deine Ernährungseinträge bleiben lokal auf diesem Gerät. Über „Daten exportieren“ kannst du eine Sicherung erstellen.</p></section><section class="card"><h2>VITAL</h2><p class="notice">Premium-Design · werbefrei · lokale Speicherung · optionale Erinnerungen.</p></section></section>
  <footer>VITAL ist ein persönlicher Prototyp und kein Medizinprodukt. Das voreingestellte Kalorienziel ist nur ein Platzhalter und keine medizinische Empfehlung. Lebensmittelwerte aus Produktdatenbanken können unvollständig oder fehlerhaft sein.</footer>
 </main>
 <script>
@@ -122,6 +128,7 @@ $('scanBtn').onclick=async()=>{
 $('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vital-daten.json';a.click();URL.revokeObjectURL(a.href)};
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!data.days||!data.goal)throw Error();state=data;persist();alert('Daten importiert.')}catch(err){alert('Datei konnte nicht gelesen werden.')}};
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===tab));document.querySelectorAll('.view').forEach(view=>view.hidden=view.id!=='view-'+tab.dataset.view);window.scrollTo({top:0,behavior:'smooth'});}));
 render();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
 </script>

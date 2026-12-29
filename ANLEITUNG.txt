@@ -1,31 +1,5 @@
-VITAL – iPhone-PWA-Paket (Beta 0.3)
-===================================
+VITAL PWA – Beta 0.4
 
-ENTHALTEN
-- index.html: VITAL-Ernährungstagebuch Beta 0.2 mit PWA-Anbindung
-- manifest.webmanifest: App-Name, Farben, Startverhalten
-- sw.js: Cache für den App-Kern (Offline-Start nach erstem Laden)
-- icon.svg: VITAL-App-Symbol
+Enthalten: Premium-Dark-Oberfläche mit Mint-Akzenten; Navigation Heute, Ernährung, Fortschritt, Training, Profil; bestehendes Ernährungstagebuch und Barcode-/EAN-Suche; lokale Datenspeicherung kompatibel mit localStorage-Schlüssel vital02; Offline-Grundfunktion.
 
-INSTALLATION AUF DEM IPHONE
-1. Lade den kompletten Ordnerinhalt auf einen HTTPS-Webhost.
-   Wichtig: Alle vier Dateien müssen im selben Verzeichnis liegen.
-2. Öffne die HTTPS-Adresse in Safari auf dem iPhone.
-3. Tippe auf Teilen.
-4. Wähle „Zum Home-Bildschirm“.
-5. Aktiviere „Als Web-App öffnen“ (falls angezeigt) und tippe auf „Hinzufügen“.
-
-WICHTIG
-- Das Paket ist noch nicht öffentlich gehostet. Es enthält daher noch keine fertige Internetadresse.
-- Der Barcode-Scanner braucht HTTPS, Kamerafreigabe und Browserunterstützung. Auf iPhones kann die eingebaute Barcode-Erkennung je nach iOS-/Safari-Version fehlen; die manuelle EAN-Eingabe bleibt verfügbar.
-- Die Produktsuche über Open Food Facts benötigt eine Internetverbindung.
-- Tagebuchdaten bleiben lokal im Browser-Speicher. Exportiere regelmäßig eine JSON-Sicherung. Löschen der Safari-Websitedaten kann lokale Daten entfernen.
-- Offline verfügbar ist nach dem ersten erfolgreichen Laden die App-Oberfläche. Die Produktsuche funktioniert offline nicht.
-- Dies ist ein persönlicher Prototyp, kein Medizinprodukt. Trainingssteuerung, Apple-Health-/Watch-Anbindung und optionale Erinnerungen sind noch nicht implementiert.
-- Apple Health / HealthKit benötigt später eine native iOS-App; eine PWA kann diese Integration nicht vollständig ersetzen.
-
-PROJEKTENTSCHEIDUNGEN
-- Flexibles Training (geplant)
-- Erinnerungen optional (geplant)
-- Lokale Datenspeicherung, kein Pflichtkonto und keine Cloud-Synchronisierung
-- Premium-Dark-Design mit Mint-Akzent, keine Werbung
+Hinweis: Fortschritt und Training sind in Beta 0.4 zunächst Platzhalter für die nächsten Entwicklungsschritte. Zum Aktualisieren im GitHub-Repository die Dateien ersetzen und committen.

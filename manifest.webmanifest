@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "VITAL – Ernährung & Fitness",
+  "name": "VITAL – Dein Gesundheitsbegleiter",
   "short_name": "VITAL",
   "description": "Dein privates Ernährungstagebuch – lokal auf deinem Gerät.",
   "lang": "de-DE",
@@ -10,6 +10,11 @@
   "background_color": "#101316",
   "theme_color": "#101316",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }
