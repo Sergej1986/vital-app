@@ -36,7 +36,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.5;margin:20px 2px}
 </head>
 <body>
 <main>
- <div class="top"><div class="brand">VIT<span>AL</span></div><div class="pill">BETA 0.4 · lokal</div></div>
+ <div class="top"><div class="brand">VIT<span>AL</span></div><div class="pill">BETA 0.5 · lokale Lebensmittelliste</div></div>
  <nav class="tabs" aria-label="Hauptnavigation"><button class="tab active" data-view="home">Heute</button><button class="tab" data-view="nutrition">Ernährung</button><button class="tab" data-view="progress">Fortschritt</button><button class="tab" data-view="training">Training</button><button class="tab" data-view="profile">Profil</button></nav><section id="view-home" class="view"><h1>Dein Tag.</h1><p class="sub" id="today"></p>
  <section class="card">
   <div class="row"><div><div class="small">Kalorien heute</div><div class="big"><span id="kcal">0</span><span class="small"> / <span id="goal">2100</span> kcal</span></div></div><div class="pill" id="remaining">Noch 2100 kcal</div></div>
@@ -51,6 +51,7 @@ footer{color:var(--muted);font-size:12px;line-height:1.5;margin:20px 2px}
  <section class="card">
   <h2>Lebensmittel hinzufügen</h2>
   <div class="actions"><button id="scanBtn">Barcode scannen</button><button class="secondary" id="manualBtn">Manuell eintragen</button></div>
+  <div style="margin-top:16px"><label for="foodSearch">Lebensmittel suchen</label><input id="foodSearch" type="search" placeholder="z. B. Banane, Haferflocken, Hähnchen …" autocomplete="off"><div id="foodSuggestions" class="small" aria-live="polite">Suche in der VITAL-Lebensmittelliste.</div></div>
   <video id="camera" playsinline></video>
   <p class="notice" id="scanStatus">Der Scanner benötigt HTTPS und Kamerazugriff. Die automatische Erkennung ist nicht in jedem iPhone-Browser verfügbar; die EAN kann jederzeit manuell eingegeben werden.</p>
   <label for="barcode">Barcode / EAN</label><input id="barcode" inputmode="numeric" placeholder="z. B. 4008400401621">
@@ -92,6 +93,30 @@ function render(){
  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{day().splice(+b.dataset.del,1);persist()});
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// VITAL Basis-Lebensmittelliste: Richtwerte je 100 g, lokale Suche ohne Internet.
+const foods=[
+['Apfel',52,0.3,14,0.2],['Banane',89,1.1,23,0.3],['Birne',57,0.4,15,0.1],['Erdbeeren',32,0.7,7.7,0.3],['Heidelbeeren',57,0.7,14,0.3],['Orange',47,0.9,12,0.1],['Weintrauben',69,0.7,18,0.2],['Avocado',160,2,8.5,14.7],
+['Haferflocken',372,13.5,58.7,7],['Reis gekocht',130,2.7,28,0.3],['Nudeln gekocht',158,5.8,31,0.9],['Kartoffeln gekocht',87,1.9,20,0.1],['Süßkartoffel',86,1.6,20,0.1],['Müsli',370,10,65,7],['Vollkornbrot',247,9,41,3.5],['Brötchen',270,9,52,2.5],['Toastbrot',265,9,49,3.5],
+['Hähnchenbrust',110,23,0,1.5],['Putenbrust',106,24,0,1],['Rinderhack 10% Fett',176,20,0,10],['Rindfleisch mager',150,21,0,7],['Schweinefilet',120,22,0,3],['Lachs',208,20,0,13],['Thunfisch natur',116,26,0,1],['Ei',143,13,1.1,10],['Tofu',144,17,2,9],
+['Magerquark',67,12,4,0.2],['Skyr natur',63,11,4,0.2],['Naturjoghurt 1,5%',47,4,4.7,1.5],['Griechischer Joghurt 2%',73,9.5,3.8,2],['Milch 1,5%',47,3.4,4.8,1.5],['Gouda',356,25,0,27],['Mozzarella',250,18,2,19],['Hüttenkäse',98,12,3,4],
+['Brokkoli',34,2.8,7,0.4],['Karotten',41,0.9,10,0.2],['Tomaten',18,0.9,3.9,0.2],['Gurke',15,0.7,3.6,0.1],['Paprika',31,1,6,0.3],['Spinat',23,2.9,3.6,0.4],['Zucchini',17,1.2,3.1,0.3],['Champignons',22,3.1,3.3,0.3],
+['Mandeln',579,21,22,50],['Walnüsse',654,15,14,65],['Erdnüsse',567,26,16,49],['Olivenöl',884,0,0,100],['Butter',717,0.9,0.1,81],['Honig',304,0.3,82,0],['Zartbitterschokolade',546,5,46,31]
+];
+function showFoodMatches(){
+ const q=$('foodSearch').value.trim().toLocaleLowerCase('de');const box=$('foodSuggestions');
+ if(!q){box.textContent='Suche in der VITAL-Lebensmittelliste.';return}
+ const matches=foods.filter(f=>f[0].toLocaleLowerCase('de').includes(q)).slice(0,8);
+ if(!matches.length){box.textContent='Kein Treffer. Nutze den Barcode-Scanner oder „Manuell eintragen“.';return}
+ box.innerHTML=matches.map((f,i)=>`<button type="button" class="secondary" data-food="${i}" style="display:block;width:100%;text-align:left;margin:6px 0"><strong>${esc(f[0])}</strong><span class="small"> · ${f[1]} kcal / 100 g · E ${f[2]} g · KH ${f[3]} g · F ${f[4]} g</span></button>`).join('');
+ box.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>addBuiltin(foods.filter(f=>f[0].toLocaleLowerCase('de').includes(q)).slice(0,8)[+b.dataset.food]));
+}
+function addBuiltin(f){
+ if(!f)return;const raw=prompt(`Menge von ${f[0]} in Gramm:`,`100`);if(raw===null)return;const grams=Number(raw.replace(',','.'));
+ if(!Number.isFinite(grams)||grams<=0){alert('Bitte eine gültige Menge in Gramm eingeben.');return}
+ const factor=grams/100;day().push({name:f[0],grams,kcal:f[1]*factor,protein:f[2]*factor,carbs:f[3]*factor,fat:f[4]*factor});$('foodSearch').value='';$('foodSuggestions').textContent='Hinzugefügt. Du kannst direkt das nächste Lebensmittel suchen.';persist();
+}
+$('foodSearch').addEventListener('input',showFoodMatches);
 $('manualBtn').onclick=()=>{$('manualForm').hidden=!$('manualForm').hidden};
 $('saveFood').onclick=()=>{
  const name=$('foodName').value.trim(),kcal=+$('foodKcal').value;
