@@ -94,24 +94,117 @@ function render(){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-// VITAL Basis-Lebensmittelliste: Richtwerte je 100 g, lokale Suche ohne Internet.
-const foods=[
-['Apfel',52,0.3,14,0.2],['Banane',89,1.1,23,0.3],['Birne',57,0.4,15,0.1],['Erdbeeren',32,0.7,7.7,0.3],['Heidelbeeren',57,0.7,14,0.3],['Orange',47,0.9,12,0.1],['Weintrauben',69,0.7,18,0.2],['Avocado',160,2,8.5,14.7],
-['Haferflocken',372,13.5,58.7,7],['Reis gekocht',130,2.7,28,0.3],['Nudeln gekocht',158,5.8,31,0.9],['Kartoffeln gekocht',87,1.9,20,0.1],['Süßkartoffel',86,1.6,20,0.1],['Müsli',370,10,65,7],['Vollkornbrot',247,9,41,3.5],['Brötchen',270,9,52,2.5],['Toastbrot',265,9,49,3.5],
-['Hähnchenbrust',110,23,0,1.5],['Putenbrust',106,24,0,1],['Rinderhack 10% Fett',176,20,0,10],['Rindfleisch mager',150,21,0,7],['Schweinefilet',120,22,0,3],['Lachs',208,20,0,13],['Thunfisch natur',116,26,0,1],['Ei',143,13,1.1,10],['Tofu',144,17,2,9],
-['Magerquark',67,12,4,0.2],['Skyr natur',63,11,4,0.2],['Naturjoghurt 1,5%',47,4,4.7,1.5],['Griechischer Joghurt 2%',73,9.5,3.8,2],['Milch 1,5%',47,3.4,4.8,1.5],['Gouda',356,25,0,27],['Mozzarella',250,18,2,19],['Hüttenkäse',98,12,3,4],
-['Brokkoli',34,2.8,7,0.4],['Karotten',41,0.9,10,0.2],['Tomaten',18,0.9,3.9,0.2],['Gurke',15,0.7,3.6,0.1],['Paprika',31,1,6,0.3],['Spinat',23,2.9,3.6,0.4],['Zucchini',17,1.2,3.1,0.3],['Champignons',22,3.1,3.3,0.3],
-['Mandeln',579,21,22,50],['Walnüsse',654,15,14,65],['Erdnüsse',567,26,16,49],['Olivenöl',884,0,0,100],['Butter',717,0.9,0.1,81],['Honig',304,0.3,82,0],['Zartbitterschokolade',546,5,46,31]
-];
-function showFoodMatches(){
- const q=$('foodSearch').value.trim().toLocaleLowerCase('de');const box=$('foodSuggestions');
- if(!q){box.textContent='Suche in der VITAL-Lebensmittelliste.';return}
- const matches=foods.filter(f=>f[0].toLocaleLowerCase('de').includes(q)).slice(0,8);
- if(!matches.length){box.textContent='Kein Treffer. Nutze den Barcode-Scanner oder „Manuell eintragen“.';return}
- box.innerHTML=matches.map((f,i)=>`<button type="button" class="secondary" data-food="${i}" style="display:block;width:100%;text-align:left;margin:6px 0"><strong>${esc(f[0])}</strong><span class="small"> · ${f[1]} kcal / 100 g · E ${f[2]} g · KH ${f[3]} g · F ${f[4]} g</span></button>`).join('');
- box.querySelectorAll('[data-food]').forEach(b=>b.onclick=()=>addBuiltin(foods.filter(f=>f[0].toLocaleLowerCase('de').includes(q)).slice(0,8)[+b.dataset.food]));
+// VITAL BLS 4.0 – lokale Lebensmitteldatenbank
+let foods = [];
+let foodsReady = false;
+
+async function loadFoodDatabase() {
+  const box = $('foodSuggestions');
+  box.textContent = 'Die 7.140 Lebensmittel werden geladen …';
+
+  try {
+    const response = await fetch('./bls_foods.json');
+    if (!response.ok) throw new Error('Datenbank nicht gefunden');
+
+    const data = await response.json();
+    foods = data.foods || [];
+
+    if (!foods.length) throw new Error('Keine Lebensmittel enthalten');
+
+    foodsReady = true;
+    box.textContent = `${foods.length.toLocaleString('de-DE')} Lebensmittel geladen. Du kannst suchen.`;
+  } catch (error) {
+    box.textContent = 'Datenbank konnte nicht geladen werden. Bitte Internetverbindung prüfen.';
+    console.error(error);
+  }
 }
-function addBuiltin(f){
+
+function nutrient(food, key) {
+  const value = Number(food.n?.[key]);
+  return Number.isFinite(value) ? value : 0;
+}
+
+function showFoodMatches() {
+  const q = $('foodSearch').value.trim().toLocaleLowerCase('de');
+  const box = $('foodSuggestions');
+
+  if (!foodsReady) {
+    box.textContent = 'Lebensmitteldatenbank wird geladen …';
+    return;
+  }
+
+  if (!q) {
+    box.textContent = 'Suche unter 7.140 Lebensmitteln.';
+    return;
+  }
+
+  const matches = foods
+    .filter(f => (f.name || '').toLocaleLowerCase('de').includes(q))
+    .slice(0, 15);
+
+  if (!matches.length) {
+    box.textContent = 'Kein Treffer. Versuche einen anderen Suchbegriff.';
+    return;
+  }
+
+  box.innerHTML = matches.map((f, i) => {
+    const kcal = nutrient(f, 'ENERCC');
+    const protein = nutrient(f, 'PROT625');
+    const carbs = nutrient(f, 'CHO');
+    const fat = nutrient(f, 'FAT');
+
+    return `<button type="button" class="secondary"
+      data-food="${i}"
+      style="display:block;width:100%;text-align:left;margin:6px 0">
+      <strong>${esc(f.name)}</strong>
+      <span class="small">
+        · ${Math.round(kcal)} kcal / 100 g
+        · E ${protein.toFixed(1)} g
+        · KH ${carbs.toFixed(1)} g
+        · F ${fat.toFixed(1)} g
+      </span>
+    </button>`;
+  }).join('');
+
+  box.querySelectorAll('[data-food]').forEach(button => {
+    button.onclick = () => addBuiltin(matches[+button.dataset.food]);
+  });
+}
+
+function addBuiltin(food) {
+  if (!food) return;
+
+  const raw = prompt(
+    `Menge von ${food.name} in Gramm:`,
+    '100'
+  );
+
+  if (raw === null) return;
+
+  const grams = Number(raw.replace(',', '.'));
+
+  if (!Number.isFinite(grams) || grams <= 0) {
+    alert('Bitte eine gültige Menge eingeben.');
+    return;
+  }
+
+  const factor = grams / 100;
+
+  day().push({
+    name: food.name,
+    grams,
+    kcal: nutrient(food, 'ENERCC') * factor,
+    protein: nutrient(food, 'PROT625') * factor,
+    carbs: nutrient(food, 'CHO') * factor,
+    fat: nutrient(food, 'FAT') * factor
+  });
+
+  $('foodSearch').value = '';
+  $('foodSuggestions').textContent = 'Lebensmittel hinzugefügt.';
+  persist();
+}
+
+loadFoodDatabase();
  if(!f)return;const raw=prompt(`Menge von ${f[0]} in Gramm:`,`100`);if(raw===null)return;const grams=Number(raw.replace(',','.'));
  if(!Number.isFinite(grams)||grams<=0){alert('Bitte eine gültige Menge in Gramm eingeben.');return}
  const factor=grams/100;day().push({name:f[0],grams,kcal:f[1]*factor,protein:f[2]*factor,carbs:f[3]*factor,fat:f[4]*factor});$('foodSearch').value='';$('foodSuggestions').textContent='Hinzugefügt. Du kannst direkt das nächste Lebensmittel suchen.';persist();
