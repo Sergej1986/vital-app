@@ -174,34 +174,58 @@ function showFoodMatches() {
 function addBuiltin(food) {
   if (!food) return;
 
-  const raw = prompt(
-    `Menge von ${food.name} in Gramm:`,
-    '100'
-  );
+  const box = $('foodSuggestions');
 
-  if (raw === null) return;
+  box.innerHTML = `
+    <div class="card">
+      <strong>${esc(food.name)}</strong>
+      <p class="small">Nährwerte pro 100 g werden automatisch berechnet.</p>
 
-  const grams = Number(raw.replace(',', '.'));
+      <label for="selectedFoodGrams">Deine Portionsmenge in Gramm</label>
+      <input
+        id="selectedFoodGrams"
+        type="number"
+        min="1"
+        step="1"
+        value="100"
+        inputmode="decimal"
+      >
 
-  if (!Number.isFinite(grams) || grams <= 0) {
-    alert('Bitte eine gültige Menge eingeben.');
-    return;
-  }
+      <button id="confirmFood" style="width:100%">
+        Zum Tagebuch hinzufügen
+      </button>
+      <button id="cancelFood" class="secondary"
+        style="width:100%;margin-top:8px">
+        Abbrechen
+      </button>
+    </div>
+  `;
 
-  const factor = grams / 100;
+  $('cancelFood').onclick = showFoodMatches;
 
-  day().push({
-    name: food.name,
-    grams,
-    kcal: nutrient(food, 'ENERCC') * factor,
-    protein: nutrient(food, 'PROT625') * factor,
-    carbs: nutrient(food, 'CHO') * factor,
-    fat: nutrient(food, 'FAT') * factor
-  });
+  $('confirmFood').onclick = () => {
+    const grams = Number($('selectedFoodGrams').value);
 
-  $('foodSearch').value = '';
-  $('foodSuggestions').textContent = 'Lebensmittel hinzugefügt.';
-  persist();
+    if (!Number.isFinite(grams) || grams <= 0) {
+      alert('Bitte eine gültige Portionsmenge eingeben.');
+      return;
+    }
+
+    const factor = grams / 100;
+
+    day().push({
+      name: food.name,
+      grams,
+      kcal: nutrient(food, 'ENERCC') * factor,
+      protein: nutrient(food, 'PROT625') * factor,
+      carbs: nutrient(food, 'CHO') * factor,
+      fat: nutrient(food, 'FAT') * factor
+    });
+
+    $('foodSearch').value = '';
+    box.textContent = 'Lebensmittel hinzugefügt.';
+    persist();
+  };
 }
 
 loadFoodDatabase();
